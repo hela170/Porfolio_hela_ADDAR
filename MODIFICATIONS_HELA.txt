@@ -1,0 +1,220 @@
+Portfolio Hela Addar V2
+
+- Nouveau texte About
+- CV Canva
+- Projet Cosmos
+- Projet Jeu d'échecs
+- Compétences C1 à C6 mises à jour
+- Skills BUT1/BUT2
+- Liens compétences -> projets
+
+--- Mise à jour (session suivante) ---
+
+Page Skills (app/skills/page.tsx) :
+- Ajout d'une nouvelle section "Compétences (C1 à C6)" juste après l'intro,
+  AVANT le filtre BUT1/BUT2/Toutes. Rien n'a été supprimé de l'existant.
+  - C1 Réaliser : tags Vue.js / Java / PHP / Flask (Stage CNRS et Laravel retirés)
+  - C2 Optimiser : Python / SQL / TypeScript
+  - C3 Administrer : Bash / Linux (Stage CNRS et Netlify retirés)
+  - C4 Gérer : SQL / MySQL / Pandas
+  - C5 Conduire : Trello / Gestion équipe
+  - C6 Collaborer : Git / Code review (Stage CNRS retiré)
+  Chaque carte affiche : tags, expériences associées, analyse réflexive,
+  et (si dispo) un lien "Preuve" cliquable vers le projet correspondant
+  (/projects?project=slug).
+
+- Cartes de langages (section "Technical Skills" existante, jauges BUT1/BUT2
+  conservées telles quelles) : ajout sous chaque nom de langage d'un badge
+  cliquable "C_ COMPÉTENCE →" qui renvoie vers la fiche compétence correspondante
+  (ancre #competence-c1 etc., même page), et en bas de carte d'un lien
+  "→ Voir la preuve" qui renvoie vers le projet GitHub associé sur /projects.
+
+Page Projects (app/projects/page.tsx) :
+- Ajout d'un "slug" unique à chaque projet (suivi-colis, jeu-echecs-java,
+  exploitation-base-donnees, sae-systemes-reseaux, sae-gestion-projet,
+  python-module-conception).
+- Lecture du paramètre d'URL ?project=slug : scroll automatique + halo cyan
+  temporaire (2.5s) sur la carte projet ciblée quand on arrive depuis un lien
+  "Voir la preuve" ou un badge compétence.
+- Composant englobé dans un <Suspense> (requis par Next.js pour useSearchParams).
+
+Vérifications effectuées :
+- npx tsc --noEmit : aucune erreur
+- npm install + next build : échoue uniquement à cause du téléchargement de la
+  police Google Fonts "Inter" (pas d'accès réseau dans l'environnement de
+  build de test) — aucune erreur de code détectée.
+
+À FAIRE / pas encore traité dans cette session :
+- About : photo en lien avec le design + texte justifié + nouveau paragraphe
+  "Pourquoi l'informatique ?" + lien CV Canva (demandé dans un tour précédent,
+  pas encore implémenté dans ce zip).
+- Projet "Cosmos" : lien https://zbd6.github.io/chaosmos/fr/index.html à ajouter.
+- Projet Jeu d'échecs Java : ajout du PDF Jeu_echec_Java.pdf.
+- Boutons "Java / SQL / UML / Git" à déplacer vers Skills (partiellement fait
+  via les badges de compétence, à confirmer avec toi).
+
+--- Mise à jour (session 3) ---
+
+Page About (app/about/page.tsx) :
+- Ajout de la photo (public/hela-photo.jpg, recadrée depuis la capture
+  WhatsApp fournie) dans la carte "Profil", en cercle avec bordure violette.
+- Tous les paragraphes de prose passés en text-justify (Profil, Formation,
+  nouvelle carte "Pourquoi l'informatique ?").
+- Nouvelle carte "Pourquoi l'informatique ?" ajoutée entre la grille
+  Profil/Formation et la carte Objectifs & Motivations, avec le texte :
+  grandi entourée d'outils numériques (mère dans le domaine) + stage de
+  découverte 3ème chez Worldline + BUT Informatique + rigueur méthodique.
+
+Page CV (app/cv/page.tsx) :
+- Le bouton ouvre désormais le lien Canva (https://canva.link/8g6ymz7ohmq4xql)
+  au lieu du PDF local.
+
+Page Home (app/page.tsx) :
+- Ajout d'un 3e bouton "cat skills.json" dans le hero, cliquable vers /skills.
+
+Page Projects (app/projects/page.tsx) :
+- Ajout du projet "Cosmos" (slug: cosmos) avec lien externe
+  https://zbd6.github.io/chaosmos/fr/index.html (bouton "Voir le site" dans
+  la modal au lieu du téléchargement PDF).
+- Champ pdfPath du projet "jeu-echecs-java" corrigé pour pointer vers le
+  vrai fichier /Jeu_echec_Java.pdf (copié dans public/).
+
+Composant ProjectModal (components/project-modal.tsx) :
+- Ajout du support du champ `externalLink` : affiche un bouton "Voir le site"
+  en plus (ou à la place) du bouton "Télécharger le PDF", selon ce qui est
+  disponible sur le projet.
+
+Page Skills (app/skills/page.tsx) :
+- Chaque langage a maintenant deux valeurs distinctes : but1Level et
+  but2Level, affichées comme deux jauges côte à côte (BUT1 grise, BUT2
+  colorée) sur la même carte — fini le filtre "Toutes / BUT1 / BUT2" qui a
+  été retiré car les deux jauges sont désormais visibles en permanence.
+  Les valeurs BUT2 sont toujours ≥ aux valeurs BUT1 (progression logique).
+- Le badge "C_ COMPÉTENCE" (lien vers la fiche) et le lien "Voir la preuve"
+  (vers le projet) sont conservés sur chaque carte langage.
+- Titres et sous-titres de la page passés en text-justify.
+
+Fichiers ajoutés dans public/ :
+- hela-photo.jpg (photo de profil recadrée)
+- Jeu_echec_Java.pdf (bilan + UML du projet, fourni par l'utilisateur)
+
+Vérifications effectuées :
+- npx tsc --noEmit : aucune erreur
+- npm run build (avec mock temporaire de next/font/google pour contourner
+  l'absence d'accès à Google Fonts dans l'environnement de test) :
+  build complet réussi, toutes les pages compilent (/, /about, /cv,
+  /projects, /skills, etc.). Le fichier layout.tsx livré est bien
+  l'original avec next/font/google (le mock n'a servi qu'au test).
+
+--- Mise à jour (session 4) — Correctif sécurité pour déploiement ---
+
+PROBLÈME RENCONTRÉ : Netlify bloquait le déploiement avec l'erreur
+"You're currently using a version of Next.js affected by a critical
+security vulnerability" (CVE-2025-66478, RCE critique dans React Server
+Components / App Router, CVSS 10.0).
+
+CORRECTIF APPLIQUÉ :
+- package.json : "next": "15.2.4" → "next": "15.2.8"
+  (15.2.8 est la version totalement patchée pour la branche 15.2.x,
+  couvrant à la fois CVE-2025-66478 — RCE critique — et les deux
+  vulnérabilités additionnelles annoncées le 11 décembre 2025,
+  CVE-2025-55183/55184 corrigées sous CVE-2025-67779).
+- package-lock.json régénéré avec la nouvelle version.
+- Aucun changement de code applicatif nécessaire : le build et le
+  typecheck passent à l'identique avec 15.2.8.
+
+À FAIRE après déploiement réussi : par précaution, l'avis officiel
+Next.js recommande de faire tourner ("rotate") tout secret/clé d'API
+si le site avait déjà été exposé publiquement avec l'ancienne version
+vulnérable. Pour ce portfolio (pas de backend ni de clé API), ce n'est
+pas nécessaire.
+
+--- Mise à jour (session 5) ---
+
+Page Home (app/page.tsx) :
+- Bouton "./contact.sh" retiré. Il ne reste que "ls ./projects" (mis en
+  avant visuellement, style bleu/violet) et "cat skills.json".
+- Import "Terminal" (devenu inutile) retiré.
+
+Page Projects (app/projects/page.tsx) :
+- Réordonnancement complet : Cosmos (1er), Suivi de colis (2e), Jeu
+  d'échecs Java (3e), puis Exploitation BDD, Systèmes & Réseaux, Gestion
+  de projet, Python Module (ordre inchangé pour le reste).
+- Suivi de colis : ajout du lien GitHub réel
+  https://github.com/JasperPetit/SAE401 (bouton "Voir le dépôt GitHub"
+  au lieu du PDF).
+- Les badges technologie (SQL, MySQL, Python, etc.) sur chaque carte
+  projet sont maintenant cliquables : ils renvoient vers
+  /skills?competence=xx#competence-xx avec scroll automatique + halo
+  cyan temporaire sur la fiche compétence ciblée. stopPropagation()
+  appliqué pour ne pas déclencher l'ouverture de la modal projet en
+  même temps que la navigation.
+- Page enveloppée dans <Suspense> pour useSearchParams (déjà fait
+  précédemment, confirmé toujours fonctionnel).
+- Les 4 projets sans fichier réel (Exploitation BDD, Systèmes & Réseaux,
+  Gestion de projet, Python Module) affichent désormais un bouton
+  "PDF non disponible" DÉSACTIVÉ (grisé, non cliquable, pas de lien mort)
+  au lieu d'être complètement absents — pour garder la cohérence visuelle
+  demandée sans pointer vers un fichier qui n'existe pas.
+
+Composant ProjectModal (components/project-modal.tsx) :
+- Nouveau champ `pdfUnavailable` : affiche un bouton désactivé
+  "PDF non disponible" si true.
+- Nouveau champ `linkLabel` : personnalise le texte du bouton lien externe
+  (ex: "Voir le dépôt GitHub" pour suivi-colis, "Voir le site" par défaut
+  pour Cosmos).
+- Les badges technologie dans la modal de détail sont aussi cliquables
+  vers la compétence correspondante (même table de correspondance que
+  sur la page Projects et la page Skills).
+
+Page Skills (app/skills/page.tsx) :
+- Renommé en SkillsContent + wrapper SkillsPage avec <Suspense>, pour
+  pouvoir lire le paramètre ?competence=xx envoyé depuis Projects.
+- Ajout du useEffect de scroll automatique + halo cyan temporaire (2.5s)
+  sur la Card de la compétence ciblée par l'URL.
+
+Vérifications effectuées :
+- npx tsc --noEmit : aucune erreur
+- npm run build (mock temporaire next/font/google) : build complet
+  réussi, toutes les pages compilent.
+
+--- Mise à jour (session 6) — Justification de tous les textes ---
+
+DEMANDE : le professeur exige que tous les paragraphes soient en texte
+justifié (text-align: justify, comme dans Word) — chaque ligne alignée
+sur les deux marges sauf la dernière.
+
+CORRECTIF : passage en revue de TOUTES les pages pour appliquer
+text-justify partout où il y a un vrai paragraphe de prose (pas sur les
+labels courts à une ligne ni les titres, où ça n'a aucun effet visuel) :
+
+- app/page.tsx (Home) : paragraphe de présentation justifié.
+- app/about/page.tsx : déjà fait en grande partie ; ajout sur les items
+  "Objectifs professionnels" (isolés du conteneur flex pour que le
+  justify s'applique correctement).
+- app/skills/page.tsx : sous-titre de la section Compétences C1-C6
+  justifié (avait été oublié) ; listes "Expériences associées",
+  "Analyse réflexive" et points d'évolution "git log" justifiés.
+- app/projects/page.tsx : paragraphe description de chaque carte projet
+  justifié ; listes "Réalisations" et "Ce que ça m'a apporté" justifiées.
+- app/experiences/page.tsx : paragraphe principal du stage VIF AUTO
+  justifié ; textes des cartes missions/apprentissages/autres
+  expériences justifiés.
+- components/project-modal.tsx : paragraphes "Objectif" et "Contexte"
+  de la modal de détail projet justifiés.
+
+NOTE TECHNIQUE IMPORTANTE : quand un texte est dans un <li> ou <div>
+avec la classe Tailwind "flex items-start" (texte précédé d'une puce
+"•" ou d'un chevron ">"), appliquer text-justify directement sur ce
+conteneur ne fonctionne pas car flexbox neutralise l'alignement de
+texte. Solution : le texte a été enveloppé dans un <span> séparé portant
+la classe text-justify, à l'intérieur du conteneur flex.
+
+PAGES NON MODIFIÉES (volontairement) : app/cv/page.tsx et
+app/contact/page.tsx ne contiennent que des titres, labels courts et
+formulaires — aucun paragraphe de prose multi-lignes, donc rien à
+justifier (la justification n'a de sens que sur des paragraphes).
+
+
+
+
